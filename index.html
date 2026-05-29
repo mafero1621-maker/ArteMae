@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>ArteMae — Sistema de Pedidos</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+:root{
+  --primary:#660000;
+  --primary-hover:#4a0000;
+  --bg:#fdfaf9;
+  --card:#ffffff;
+  --border:#f0e4e4;
+  --text:#1e1b1b;
+  --text-muted:#6b5f5f;
+  --radius:16px;
+}
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Plus Jakarta Sans',sans-serif;
+}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:20px;
+}
+
+/* LOGIN */
+
+.auth-container{
+  width:100%;
+  max-width:430px;
+  background:white;
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:40px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.04);
+}
+
+.logo{
+  text-align:center;
+  font-size:40px;
+  color:var(--primary);
+  margin-bottom:20px;
+}
+
+.tabs{
+  display:flex;
+  margin-bottom:25px;
+  border-bottom:2px solid var(--border);
+}
+
+.tab{
+  flex:1;
+  text-align:center;
+  padding:12px;
+  cursor:pointer;
+  font-weight:600;
+  color:var(--text-muted);
+}
+
+.tab.active{
+  color:var(--primary);
+  border-bottom:2px solid var(--primary);
+  margin-bottom:-2px;
+}
+
+.form-group{
+  margin-bottom:18px;
+}
+
+label{
+  display:block;
+  margin-bottom:8px;
+  font-size:13px;
+  font-weight:600;
+}
+
+input, textarea{
+  width:100%;
+  padding:13px;
+  border-radius:10px;
+  border:1px solid var(--border);
+  outline:none;
+  background:#fafafa;
+}
+
+input:focus,
+textarea:focus{
+  border-color:var(--primary);
+}
+
+button{
+  width:100%;
+  border:none;
+  padding:14px;
+  border-radius:10px;
+  background:var(--primary);
+  color:white;
+  font-weight:600;
+  cursor:pointer;
+}
+
+button:hover{
+  background:var(--primary-hover);
+}
+
+/* DASHBOARD */
+
+.dashboard{
+  display:none;
+  width:100%;
+  max-width:1300px;
+}
+
+.navbar{
+  background:white;
+  border-radius:var(--radius);
+  padding:20px;
+  margin-bottom:20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border:1px solid var(--border);
+}
+
+.brand{
+  font-size:24px;
+  font-weight:700;
+  color:var(--primary);
+}
+
+.logout{
+  width:auto;
+  padding:10px 18px;
+}
+
+.view-tabs{
+  display:flex;
+  gap:10px;
+  margin-bottom:20px;
+}
+
+.view-tab{
+  padding:12px 20px;
+  background:white;
+  border:1px solid var(--border);
+  border-radius:999px;
+  cursor:pointer;
+  font-weight:600;
+}
+
+.view-tab.active{
+  background:var(--primary);
+  color:white;
+}
+
+.view{
+  display:none;
+  background:white;
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:30px;
+}
+
+.view.active{
+  display:block;
+}
+
+.form-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:20px;
+}
+
+.full{
+  grid-column:1/-1;
+}
+
+textarea{
+  min-height:100px;
+  resize:vertical;
+}
+
+/* TABLA */
+
+.table-container{
+  overflow-x:auto;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+}
+
+th, td{
+  padding:14px;
+  border-bottom:1px solid var(--border);
+  text-align:left;
+}
+
+th{
+  background:#fafafa;
+}
+
+.badge{
+  padding:6px 10px;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:600;
+}
+
+.pendiente{
+  background:#fff7ed;
+  color:#c2410c;
+}
+
+.proceso{
+  background:#ecfdf5;
+  color:#15803d;
+}
+
+.terminado{
+  background:#eff6ff;
+  color:#2563eb;
+}
+
+.btn-small{
+  width:auto;
+  padding:8px 12px;
+  font-size:12px;
+  margin-right:5px;
+  margin-top:5px;
+}
+
+.metrics{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:15px;
+  margin-bottom:25px;
+}
+
+.metric{
+  background:#fafafa;
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:20px;
+}
+
+.metric h3{
+  font-size:13px;
+  color:var(--text-muted);
+  margin-bottom:8px;
+}
+
+.metric p{
+  font-size:24px;
+  font-weight:700;
+  color:var(--primary);
+}
+
+.fecha-registro{
+  font-size:12px;
+  color:var(--text-muted);
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+
+<div class="auth-container" id="authContainer">
+
+  <div class="logo">♥</div>
+
+  <div class="tabs">
+    <div class="tab active" id="loginTab">
+      Iniciar Sesión
+    </div>
+
+    <div class="tab" id="registerTab">
+      Registrarse
+    </div>
+  </div>
+
+  <!-- LOGIN -->
+
+  <form id="loginForm">
+
+    <div class="form-group">
+      <label>Correo</label>
+      <input type="email" id="loginEmail" required>
+    </div>
+
+    <div class="form-group">
+      <label>Contraseña</label>
+      <input type="password" id="loginPassword" required>
+    </div>
+
+    <button type="submit">
+      Ingresar
+    </button>
+
+  </form>
+
+  <!-- REGISTRO -->
+
+  <form id="registerForm" style="display:none;">
+
+    <div class="form-group">
+      <label>Nombre</label>
+      <input type="text" id="registerName" required>
+    </div>
+
+    <div class="form-group">
+      <label>Correo</label>
+      <input type="email" id="registerEmail" required>
+    </div>
+
+    <div class="form-group">
+      <label>Contraseña</label>
+      <input type="password" id="registerPassword" required>
+    </div>
+
+    <button type="submit">
+      Crear Cuenta
+    </button>
+
+  </form>
+
+</div>
+
+<!-- DASHBOARD -->
+
+<div class="dashboard" id="dashboard">
+
+  <div class="navbar">
+
+    <div class="brand">
+      ♥ ArteMae
+    </div>
+
+    <button class="logout" onclick="logout()">
+      Cerrar Sesión
+    </button>
+
+  </div>
+
+  <div class="view-tabs">
+
+    <div class="view-tab active" id="clienteBtn">
+      👤 Cliente
+    </div>
+
+    <div class="view-tab" id="adminBtn">
+      ⚙️ Administrador
+    </div>
+
+  </div>
+
+  <!-- CLIENTE -->
+
+  <div class="view active" id="clienteView">
+
+    <h2 style="margin-bottom:20px;color:var(--primary)">
+      Registrar Pedido
+    </h2>
+
+    <form id="pedidoForm" class="form-grid">
+
+      <div class="form-group">
+        <label>Nombre</label>
+        <input type="text" id="nombrePedido" required>
+      </div>
+
+      <div class="form-group">
+        <label>Teléfono</label>
+        <input type="text" id="telefonoPedido" required>
+      </div>
+
+      <div class="form-group">
+        <label>Personaje</label>
+        <input type="text" id="personajePedido" required>
+      </div>
+
+      <div class="form-group">
+        <label>Serie / Juego</label>
+        <input type="text" id="seriePedido" required>
+      </div>
+
+      <div class="form-group">
+        <label>Fecha Entrega</label>
+        <input type="date" id="fechaPedido" required>
+      </div>
+
+      <div class="form-group full">
+        <label>Descripción</label>
+        <textarea id="descripcionPedido"></textarea>
+      </div>
+
+      <div class="form-group full">
+        <button type="submit">
+          Registrar Pedido
+        </button>
+      </div>
+
+    </form>
+
+  </div>
+
+  <!-- ADMIN -->
+
+  <div class="view" id="adminView">
+
+    <h2 style="margin-bottom:25px;color:var(--primary)">
+      Panel Administrador
+    </h2>
+
+    <div class="metrics">
+
+      <div class="metric">
+        <h3>Total Pedidos</h3>
+        <p id="metricPedidos">0</p>
+      </div>
+
+      <div class="metric">
+        <h3>Total Ganancias</h3>
+        <p id="metricGanancias">$0</p>
+      </div>
+
+    </div>
+
+    <div class="table-container">
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>Cliente</th>
+            <th>Cosplay</th>
+            <th>Fecha Pedido</th>
+            <th>Entrega</th>
+            <th>Precio</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+
+        <tbody id="tablaPedidos"></tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+
+/* DATOS */
+
+let usuarios = JSON.parse(localStorage.getItem("usuarios")) || [];
+let pedidos = JSON.parse(localStorage.getItem("pedidos")) || [];
+
+let usuarioActual = null;
+
+/* ARREGLAR PEDIDOS VIEJOS */
+
+pedidos = pedidos.map(p => {
+
+  if(!p.fechaRegistro){
+
+    const ahora = new Date();
+
+    p.fechaRegistro =
+      ahora.toLocaleDateString("es-CO") +
+      " " +
+      ahora.toLocaleTimeString("es-CO");
+
+  }
+
+  return p;
+
+});
+
+localStorage.setItem("pedidos", JSON.stringify(pedidos));
+
+/* TABS LOGIN */
+
+const loginTab = document.getElementById("loginTab");
+const registerTab = document.getElementById("registerTab");
+
+const loginForm = document.getElementById("loginForm");
+const registerForm = document.getElementById("registerForm");
+
+loginTab.addEventListener("click", () => {
+
+  loginTab.classList.add("active");
+  registerTab.classList.remove("active");
+
+  loginForm.style.display = "block";
+  registerForm.style.display = "none";
+
+});
+
+registerTab.addEventListener("click", () => {
+
+  registerTab.classList.add("active");
+  loginTab.classList.remove("active");
+
+  registerForm.style.display = "block";
+  loginForm.style.display = "none";
+
+});
+
+/* REGISTRO */
+
+registerForm.addEventListener("submit", (e) => {
+
+  e.preventDefault();
+
+  const nombre = document.getElementById("registerName").value;
+  const correo = document.getElementById("registerEmail").value;
+  const password = document.getElementById("registerPassword").value;
+
+  const existe = usuarios.find(u => u.correo === correo);
+
+  if(existe){
+    alert("Ese correo ya existe");
+    return;
+  }
+
+  usuarios.push({
+    nombre,
+    correo,
+    password
+  });
+
+  localStorage.setItem("usuarios", JSON.stringify(usuarios));
+
+  alert("Cuenta creada correctamente");
+
+  registerForm.reset();
+
+  loginTab.click();
+
+});
+
+/* LOGIN */
+
+loginForm.addEventListener("submit", (e) => {
+
+  e.preventDefault();
+
+  const correo = document.getElementById("loginEmail").value;
+  const password = document.getElementById("loginPassword").value;
+
+  const usuario = usuarios.find(
+    u => u.correo === correo && u.password === password
+  );
+
+  if(!usuario){
+    alert("Credenciales incorrectas");
+    return;
+  }
+
+  usuarioActual = usuario;
+
+  abrirDashboard();
+
+});
+
+/* ABRIR DASHBOARD */
+
+function abrirDashboard(){
+
+  document.getElementById("authContainer").style.display = "none";
+
+  document.getElementById("dashboard").style.display = "block";
+
+  document.body.style.alignItems = "flex-start";
+
+  renderPedidos();
+
+}
+
+/* LOGOUT */
+
+function logout(){
+  location.reload();
+}
+
+/* CAMBIAR VISTAS */
+
+const clienteBtn = document.getElementById("clienteBtn");
+const adminBtn = document.getElementById("adminBtn");
+
+const clienteView = document.getElementById("clienteView");
+const adminView = document.getElementById("adminView");
+
+clienteBtn.addEventListener("click", () => {
+
+  clienteBtn.classList.add("active");
+  adminBtn.classList.remove("active");
+
+  clienteView.classList.add("active");
+  adminView.classList.remove("active");
+
+});
+
+adminBtn.addEventListener("click", () => {
+
+  const clave = prompt(
+    "Ingresa la contraseña del administrador:"
+  );
+
+  if(clave !== "123"){
+    alert("Contraseña incorrecta");
+    return;
+  }
+
+  adminBtn.classList.add("active");
+  clienteBtn.classList.remove("active");
+
+  adminView.classList.add("active");
+  clienteView.classList.remove("active");
+
+});
+
+/* REGISTRAR PEDIDO */
+
+document.getElementById("pedidoForm").addEventListener("submit", (e) => {
+
+  e.preventDefault();
+
+  const fechaActual = new Date();
+
+  pedidos.push({
+
+    id:Date.now(),
+
+    cliente:document.getElementById("nombrePedido").value,
+
+    telefono:document.getElementById("telefonoPedido").value,
+
+    personaje:document.getElementById("personajePedido").value,
+
+    serie:document.getElementById("seriePedido").value,
+
+    fecha:document.getElementById("fechaPedido").value,
+
+    descripcion:document.getElementById("descripcionPedido").value,
+
+    precio:0,
+
+    estado:"Pendiente",
+
+    fechaRegistro:
+      fechaActual.toLocaleDateString("es-CO") +
+      " " +
+      fechaActual.toLocaleTimeString("es-CO")
+
+  });
+
+  localStorage.setItem("pedidos", JSON.stringify(pedidos));
+
+  alert("Pedido registrado correctamente");
+
+  e.target.reset();
+
+  renderPedidos();
+
+});
+
+/* RENDER */
+
+function renderPedidos(){
+
+  const tabla = document.getElementById("tablaPedidos");
+
+  tabla.innerHTML = "";
+
+  let total = 0;
+
+  pedidos.forEach(p => {
+
+    total += Number(p.precio);
+
+    let clase = "pendiente";
+
+    if(p.estado === "En proceso"){
+      clase = "proceso";
+    }
+
+    if(p.estado === "Terminado"){
+      clase = "terminado";
+    }
+
+    tabla.innerHTML += `
+
+      <tr>
+
+        <td>
+          <strong>${p.cliente}</strong>
+          <br>
+          ${p.telefono}
+        </td>
+
+        <td>
+          ${p.personaje}
+          <br>
+          <small>${p.serie}</small>
+        </td>
+
+        <td class="fecha-registro">
+          ${p.fechaRegistro}
+        </td>
+
+        <td>${p.fecha}</td>
+
+        <td>$${p.precio}</td>
+
+        <td>
+          <span class="badge ${clase}">
+            ${p.estado}
+          </span>
+        </td>
+
+        <td>
+
+          <button
+            class="btn-small"
+            onclick="cambiarEstado(${p.id})"
+          >
+            Estado
+          </button>
+
+          <button
+            class="btn-small"
+            onclick="ponerPrecio(${p.id})"
+          >
+            Precio
+          </button>
+
+          <button
+            class="btn-small"
+            onclick="eliminarPedido(${p.id})"
+          >
+            Eliminar
+          </button>
+
+        </td>
+
+      </tr>
+
+    `;
+
+  });
+
+  document.getElementById("metricPedidos").textContent =
+    pedidos.length;
+
+  document.getElementById("metricGanancias").textContent =
+    "$" + total.toLocaleString("es-CO");
+
+}
+
+/* CAMBIAR ESTADO */
+
+function cambiarEstado(id){
+
+  const estados = [
+    "Pendiente",
+    "En proceso",
+    "Terminado"
+  ];
+
+  pedidos = pedidos.map(p => {
+
+    if(p.id === id){
+
+      let index = estados.indexOf(p.estado);
+
+      p.estado = estados[(index + 1) % estados.length];
+
+    }
+
+    return p;
+
+  });
+
+  localStorage.setItem("pedidos", JSON.stringify(pedidos));
+
+  renderPedidos();
+
+}
+
+/* PRECIO */
+
+function ponerPrecio(id){
+
+  const precio = prompt(
+    "Ingresa el precio:"
+  );
+
+  if(precio === null) return;
+
+  pedidos = pedidos.map(p => {
+
+    if(p.id === id){
+
+      p.precio = Number(precio);
+
+    }
+
+    return p;
+
+  });
+
+  localStorage.setItem("pedidos", JSON.stringify(pedidos));
+
+  renderPedidos();
+
+}
+
+/* ELIMINAR */
+
+function eliminarPedido(id){
+
+  const confirmar = confirm(
+    "¿Eliminar pedido?"
+  );
+
+  if(!confirmar) return;
+
+  pedidos = pedidos.filter(
+    p => p.id !== id
+  );
+
+  localStorage.setItem("pedidos", JSON.stringify(pedidos));
+
+  renderPedidos();
+
+}
+
+</script>
+
+</body>
+</html>
